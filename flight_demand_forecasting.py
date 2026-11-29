@@ -51,6 +51,8 @@ def generate_data(seed=42, months=60):
     return pd.Series(values, index=dates, name="passengers", dtype=float)
 
 def validate(series):
+    if series.map(lambda value: isinstance(value, (bool, np.bool_))).any():
+        raise ValueError("Passenger counts must be numeric, not boolean values")
     if len(series) < 30 or series.isna().any() or (series < 0).any():
         raise ValueError("At least 30 valid, nonnegative monthly observations required")
     if not np.isfinite(series).all():
