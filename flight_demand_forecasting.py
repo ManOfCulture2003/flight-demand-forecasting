@@ -146,15 +146,17 @@ def main(argv=None):
     forecast_table.to_csv(args.output/"forecast.csv", index_label="Date")
     (args.output/"backtest_metrics.json").write_text(json.dumps(metrics, indent=2)+"\n",encoding="utf-8")
     fig, ax = plt.subplots(figsize=(9, 4))
-    series.plot(ax=ax, label="History")
-    future.plot(ax=ax, label="ARIMA", style="--")
-    ax.fill_between(future.index, intervals["lower_95"], intervals["upper_95"],
-                    alpha=0.2, label="95% model interval")
-    ax.set(title=f"Monthly demand ({data_source})", ylabel="Demand")
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(args.output/"flight_demand_forecast.png", dpi=160)
-    plt.close(fig)
+    try:
+        series.plot(ax=ax, label="History")
+        future.plot(ax=ax, label="ARIMA", style="--")
+        ax.fill_between(future.index, intervals["lower_95"], intervals["upper_95"],
+                        alpha=0.2, label="95% model interval")
+        ax.set(title=f"Monthly demand ({data_source})", ylabel="Demand")
+        ax.legend()
+        fig.tight_layout()
+        fig.savefig(args.output/"flight_demand_forecast.png", dpi=160)
+    finally:
+        plt.close(fig)
     print(json.dumps(metrics, indent=2))
 
 if __name__ == "__main__":
