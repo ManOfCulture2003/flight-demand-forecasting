@@ -44,3 +44,5 @@ The generated figures and model scores demonstrate code behavior **only**. They 
 Run `python -m unittest discover -s tests -v` to check the interval shape, dates, and CSV/chart outputs.
 
 Chart rendering closes its own figure even if layout or saving fails, while leaving unrelated figures open. Output errors still propagate, and exports written before a chart error can remain on disk; this is not an all-or-nothing export.
+
+The Python validation function accepts numeric text and returns numeric values without changing the caller’s Series. Invalid text, missing values, booleans, complex values, and non-finite counts are rejected before model fitting. CSV imports continue to use the same validation rules.
