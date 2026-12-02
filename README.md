@@ -46,3 +46,5 @@ Run `python -m unittest discover -s tests -v` to check the interval shape, dates
 Chart rendering closes its own figure even if layout or saving fails, while leaving unrelated figures open. Output errors still propagate, and exports written before a chart error can remain on disk; this is not an all-or-nothing export.
 
 The Python validation function accepts numeric text and returns numeric values without changing the caller’s Series. Invalid text, missing values, booleans, complex values, and non-finite counts are rejected before model fitting. CSV imports continue to use the same validation rules.
+
+Forecast reports include separate optimizer convergence flags for the holdout and full-history fits (true, false, or null when unavailable). These flags do not measure accuracy. Non-finite predictions or evaluation errors stop export with a CLI error. The combined test runs real fits from CSV, injects a non-convergence flag to check serialization, reconciles exported errors, then injects an invalid future prediction and checks that existing output and source files survive. Earlier valid output can remain after a failed run; no fresh forecast is claimed.
