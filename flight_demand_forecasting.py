@@ -115,6 +115,9 @@ def forecast_and_validate(series, horizon=6, include_intervals=False):
                               "upper_95": bounds.iloc[:, 1].to_numpy()}, index=future.index)
     if not np.isfinite(intervals.to_numpy()).all():
         raise ValueError("Model returned non-finite forecast intervals")
+    if ((intervals["lower_95"].to_numpy() > future.to_numpy()).any()
+            or (future.to_numpy() > intervals["upper_95"].to_numpy()).any()):
+        raise ValueError("Forecast intervals must contain the point forecast")
     metrics = {"holdout_months":12, "arima_mae":round(model_mae,3),
                     "fit_convergence":{"holdout":fit_converged(holdout_fit),
                                        "full_history":fit_converged(full_fit)},
