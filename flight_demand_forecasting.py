@@ -1,5 +1,6 @@
 """Reproducible monthly ARIMA forecasting with holdout and seasonal-naive baseline."""
 import argparse
+from datetime import date, timedelta
 import csv
 from io import StringIO
 import json
@@ -51,6 +52,8 @@ def generate_data(seed=42, months=60):
     return pd.Series(values, index=dates, name="passengers", dtype=float)
 
 def validate(series):
+    if series.map(lambda value: isinstance(value, (date, timedelta, np.datetime64, np.timedelta64))).any():
+        raise ValueError("Passenger counts cannot contain date or time values")
     if series.map(lambda value: isinstance(value, (bool, np.bool_))).any():
         raise ValueError("Passenger counts must be numeric, not boolean values")
     if series.map(lambda value: isinstance(value, (complex, np.complexfloating))).any():
