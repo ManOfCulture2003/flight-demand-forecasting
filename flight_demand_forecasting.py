@@ -87,6 +87,8 @@ def forecast_and_validate(series, horizon=6, include_intervals=False):
     train, test = series.iloc[:-12], series.iloc[-12:]
     holdout_fit = ARIMA(train, order=(1,1,1)).fit()
     backtest = holdout_fit.forecast(steps=12)
+    if backtest.shape != (len(test),):
+        raise ValueError("Model returned an unexpected holdout prediction shape")
     if not np.isfinite(backtest.to_numpy()).all():
         raise ValueError("Model returned non-finite holdout predictions")
     baseline = train.iloc[-12:].to_numpy()
@@ -111,9 +113,13 @@ def forecast_and_validate(series, horizon=6, include_intervals=False):
     full_fit = ARIMA(series, order=(1,1,1)).fit()
     prediction = full_fit.get_forecast(steps=horizon)
     future = prediction.predicted_mean
+    if future.shape != (horizon,):
+        raise ValueError("Model returned an unexpected future prediction shape")
     if not np.isfinite(future.to_numpy()).all():
         raise ValueError("Model returned non-finite future predictions")
     bounds = prediction.conf_int(alpha=0.05)
+    if bounds.shape != (horizon, 2):
+        raise ValueError("Model returned an unexpected interval shape")
     intervals = pd.DataFrame({"lower_95": bounds.iloc[:, 0].to_numpy(),
                               "upper_95": bounds.iloc[:, 1].to_numpy()}, index=future.index)
     if not np.isfinite(intervals.to_numpy()).all():
