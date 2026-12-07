@@ -4,6 +4,8 @@ from datetime import date, timedelta
 import csv
 from io import StringIO
 import json
+import os
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from numbers import Integral
 import numpy as np
@@ -142,6 +144,19 @@ def forecast_and_validate(series, horizon=6, include_intervals=False):
         return future, metrics, intervals
     return future, metrics
 
+def save_output(path, writer):
+    """Replace an individual export only after its writer finishes."""
+    temporary = None
+    try:
+        with NamedTemporaryFile(dir=path.parent, prefix=".forecast-", suffix=path.suffix, delete=False) as handle:
+            temporary = Path(handle.name)
+        writer(temporary)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, help="Optional monthly CSV: Date,Passengers")
@@ -177,12 +192,13 @@ def main(argv=None):
     data_source = "user-supplied CSV" if args.input else "synthetic"
     metrics["data_source"] = data_source
     args.output.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(metrics.pop("holdout_predictions")).to_csv(args.output/"backtest.csv", index=False)
+    backtest_table = pd.DataFrame(metrics.pop("holdout_predictions"))
+    save_output(args.output/"backtest.csv", lambda path: backtest_table.to_csv(path, index=False))
     forecast_table = pd.DataFrame({"predicted_passengers": future.to_numpy(),
                                    "lower_95": intervals["lower_95"].to_numpy(),
                                    "upper_95": intervals["upper_95"].to_numpy()}, index=future.index)
-    forecast_table.to_csv(args.output/"forecast.csv", index_label="Date")
-    (args.output/"backtest_metrics.json").write_text(json.dumps(metrics, indent=2)+"\n",encoding="utf-8")
+    save_output(args.output/"forecast.csv", lambda path: forecast_table.to_csv(path, index_label="Date"))
+    save_output(args.output/"backtest_metrics.json", lambda path: path.write_text(json.dumps(metrics, indent=2)+"\n",encoding="utf-8"))
     fig, ax = plt.subplots(figsize=(9, 4))
     try:
         series.plot(ax=ax, label="History")
@@ -192,7 +208,7 @@ def main(argv=None):
         ax.set(title=f"Monthly demand ({data_source})", ylabel="Demand")
         ax.legend()
         fig.tight_layout()
-        fig.savefig(args.output/"flight_demand_forecast.png", dpi=160)
+        save_output(args.output/"flight_demand_forecast.png", lambda path: fig.savefig(path, dpi=160))
     finally:
         plt.close(fig)
     print(json.dumps(metrics, indent=2))
