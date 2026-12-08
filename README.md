@@ -56,3 +56,5 @@ Direct Python input rejects date and duration values as passenger counts before 
 Model outputs must contain exactly one holdout prediction per test month, exactly the requested number of future predictions, and one pair of interval bounds per future month. Unexpected shapes raise validation errors before exports start. This prevents silently shortened forecasts or accidental broadcasting of a single prediction.
 
 Each backtest CSV, forecast CSV, metrics JSON and PNG chart is written to a temporary file beside the destination, then replaced after successful writing. Interrupted writes preserve the previous target and remove temporary files. This protects individual files, not the entire report folder as a transaction; files completed earlier may already contain new results.
+
+Export recovery tests simulate a locked destination for both CSV files, the metrics JSON and the chart. They check that the previous target survives, temporary files and figures are cleaned up, and rerunning the forecast succeeds once the lock is released. Replacement failures still raise an operating-system error; the report folder is not updated as one transaction.
