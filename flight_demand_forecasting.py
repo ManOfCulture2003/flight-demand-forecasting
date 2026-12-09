@@ -5,6 +5,8 @@ import csv
 from io import StringIO
 import json
 import os
+import platform
+from importlib.metadata import version
 from tempfile import NamedTemporaryFile
 from pathlib import Path
 from numbers import Integral
@@ -191,6 +193,18 @@ def main(argv=None):
         parser.error(str(exc))
     data_source = "user-supplied CSV" if args.input else "synthetic"
     metrics["data_source"] = data_source
+    metrics["run_configuration"] = {
+        "synthetic_seed": args.seed if args.input is None else None,
+        "horizon_months": args.horizon,
+        "history_months": len(series),
+        "training_months": len(series) - 12,
+        "arima_order": [1, 1, 1],
+        "interval_confidence": 0.95,
+    }
+    metrics["software_versions"] = {
+        "python": platform.python_version(),
+        **{name: version(name) for name in ('numpy', 'pandas', 'scipy', 'statsmodels')},
+    }
     args.output.mkdir(parents=True, exist_ok=True)
     backtest_table = pd.DataFrame(metrics.pop("holdout_predictions"))
     save_output(args.output/"backtest.csv", lambda path: backtest_table.to_csv(path, index=False))
