@@ -5,6 +5,7 @@ import csv
 from io import StringIO
 import json
 import os
+import re
 import platform
 from importlib.metadata import version
 from tempfile import NamedTemporaryFile
@@ -180,8 +181,10 @@ def main(argv=None):
             df = read_csv_snapshot(args.input)
             if not {"Date","Passengers"}.issubset(df.columns):
                 parser.error("CSV needs Date and Passengers")
+            if not df['Date'].map(lambda value: isinstance(value, str) and bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', value))).all():
+                raise ValueError("CSV dates must use YYYY-MM-DD month starts, for example 2026-01-01")
             series = pd.Series(pd.to_numeric(df["Passengers"]).to_numpy(),
-                index=pd.to_datetime(df["Date"]), name="passengers")
+                index=pd.to_datetime(df["Date"], format='%Y-%m-%d', errors='raise'), name="passengers")
         else:
             series = generate_data(args.seed)
         series = validate(series)

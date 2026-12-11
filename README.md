@@ -60,3 +60,5 @@ Each backtest CSV, forecast CSV, metrics JSON and PNG chart is written to a temp
 Export recovery tests simulate a locked destination for both CSV files, the metrics JSON and the chart. They check that the previous target survives, temporary files and figures are cleaned up, and rerunning the forecast succeeds once the lock is released. Replacement failures still raise an operating-system error; the report folder is not updated as one transaction.
 
 Saved metrics include run_configuration (horizon, history and holdout-training lengths, ARIMA order, interval confidence and synthetic seed) and software_versions for Python, NumPy, pandas, SciPy and statsmodels. The synthetic seed is null for CSV input because that seed does not generate imported data. Reproducing a CSV run still requires the same input file; private input paths are not recorded.
+
+CSV dates must use YYYY-MM-DD month starts, such as 2026-01-01. Slash-separated dates, compact numeric dates and timestamps are rejected before model fitting or file creation, instead of relying on locale-sensitive date inference. Existing checks still reject invalid calendar dates, missing months and duplicate months.
