@@ -212,6 +212,7 @@ def main(argv=None):
     backtest_table = pd.DataFrame(metrics.pop("holdout_predictions"))
     save_output(args.output/"backtest.csv", lambda path: backtest_table.to_csv(path, index=False))
     forecast_table = pd.DataFrame({"predicted_passengers": future.to_numpy(),
+                                   "seasonal_naive_prediction": np.resize(series.iloc[-12:].to_numpy(), args.horizon),
                                    "lower_95": intervals["lower_95"].to_numpy(),
                                    "upper_95": intervals["upper_95"].to_numpy()}, index=future.index)
     save_output(args.output/"forecast.csv", lambda path: forecast_table.to_csv(path, index_label="Date"))
@@ -220,6 +221,8 @@ def main(argv=None):
     try:
         series.plot(ax=ax, label="History")
         future.plot(ax=ax, label="ARIMA", style="--")
+        pd.Series(forecast_table['seasonal_naive_prediction'].to_numpy(), index=future.index).plot(
+            ax=ax, label="Seasonal naive", style=':')
         ax.fill_between(future.index, intervals["lower_95"], intervals["upper_95"],
                         alpha=0.2, label="95% model interval")
         ax.set(title=f"Monthly demand ({data_source})", ylabel="Demand")
