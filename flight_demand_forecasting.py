@@ -234,4 +234,7 @@ def main(argv=None):
     print(json.dumps(metrics, indent=2))
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Forecast failed: {exc}") from None
