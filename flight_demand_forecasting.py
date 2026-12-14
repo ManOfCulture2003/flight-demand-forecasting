@@ -220,11 +220,18 @@ def main(argv=None):
     fig, ax = plt.subplots(figsize=(9, 4))
     try:
         series.plot(ax=ax, label="History")
-        future.plot(ax=ax, label="ARIMA", style="--")
+        single = len(future) == 1
+        future.plot(ax=ax, label="ARIMA", style="o" if single else "--")
         pd.Series(forecast_table['seasonal_naive_prediction'].to_numpy(), index=future.index).plot(
-            ax=ax, label="Seasonal naive", style=':')
-        ax.fill_between(future.index, intervals["lower_95"], intervals["upper_95"],
-                        alpha=0.2, label="95% model interval")
+            ax=ax, label="Seasonal naive", style='x' if single else ':')
+        if single:
+            month = ax.lines[1].get_xdata(orig=False)[0]
+            ax.set_xlim(right=month + 1)
+            ax.vlines(month, intervals["lower_95"], intervals["upper_95"],
+                      color='tab:orange', label="95% model interval", zorder=1)
+        else:
+            ax.fill_between(future.index, intervals["lower_95"], intervals["upper_95"],
+                            alpha=0.2, label="95% model interval")
         ax.set(title=f"Monthly demand ({data_source})", ylabel="Demand")
         ax.legend()
         fig.tight_layout()
