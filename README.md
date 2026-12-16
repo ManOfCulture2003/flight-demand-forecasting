@@ -4,7 +4,7 @@
 
 Fits ARIMA to monthly demand; checks held-out 12-month error against a seasonal-naive baseline before generating future forecasts.
 
-## Setup (Python 3.11+)
+## Setup (Python 3.11+) 
 
 ```bash
 python -m venv .venv
